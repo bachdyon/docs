@@ -1,6 +1,6 @@
 ---
 title: "telegram-send"
-description: "Gửi text, video, ảnh và file qua Telegram Bot API bằng client Python đọc .env theo từng kênh"
+description: "Gửi text, video, ảnh và file qua Telegram Bot API bằng channel name trong channels.yaml"
 icon: "send"
 ---
 
@@ -10,23 +10,30 @@ icon: "send"
 
 ## Mục đích
 
-Skill này chuẩn hóa thao tác gửi Telegram qua bot: kiểm tra bot, lấy update để tìm `chat_id`, gửi text, gửi video, gửi ảnh và gửi document. Mỗi kênh dùng một file môi trường riêng theo mẫu `.env.<channel>`.
+Skill này chuẩn hóa thao tác gửi Telegram qua bot: kiểm tra bot, lấy update để tìm `chat_id`, gửi text, gửi video, gửi ảnh và gửi document. Mỗi bot được chọn bằng `name` của channel.
 
 ## Môi trường
 
-Với từng kênh Telegram, repo-root `.env.<channel>` cần có:
+Toàn bộ cấu hình channel và Telegram credential nằm trong repo-root `channels.yaml`, file này được Git ignore và phải có quyền `0600`. `channels.example.yaml` được track để minh họa schema:
 
-```text
-TELEGRAM_BOT_TOKEN=...
-TELEGRAM_CHAT_ID=...
+```yaml
+version: 1
+channels:
+  - name: threads
+    platform: threads
+    telegram_bot:
+      name: codexbachbot
+      token: "..."
+      chat_id: "..."
 ```
 
-Không đặt biến Telegram trong repo-root `.env`. Tạo file riêng cho từng kênh, rồi truyền `--env-file .env.<channel>`.
+Các skill khác chỉ được tham chiếu `name` của channel. Chọn bot bằng `--channel <name>`; `--env-file` chỉ giữ lại cho luồng cũ.
 
 `TELEGRAM_CHAT_ID` có thể bỏ trống nếu truyền `--chat-id` trực tiếp. Nếu chưa biết chat id, nhắn tin cho bot một lần rồi chạy:
 
 ```bash
 .venv/bin/python skills/telegram-send/scripts/telegram_send.py \
+  --channel <name> \
   updates
 ```
 
@@ -40,6 +47,7 @@ Kiểm tra bot:
 
 ```bash
 .venv/bin/python skills/telegram-send/scripts/telegram_send.py \
+  --channel <name> \
   get-me
 ```
 
@@ -47,6 +55,7 @@ Gửi text:
 
 ```bash
 .venv/bin/python skills/telegram-send/scripts/telegram_send.py \
+  --channel <name> \
   send-message --text "Xin chào"
 ```
 
@@ -54,16 +63,17 @@ Gửi video:
 
 ```bash
 .venv/bin/python skills/telegram-send/scripts/telegram_send.py \
+  --channel <name> \
   --output jobs/<job_id>/source/telegram_send_video.json \
   send-video jobs/<job_id>/output/final_video_filepost_under25mb_h264.mp4 \
   --caption-file jobs/<job_id>/source/post_caption.txt
 ```
 
-Gửi bằng env của kênh khác:
+Gửi bằng channel khác:
 
 ```bash
 .venv/bin/python skills/telegram-send/scripts/telegram_send.py \
-  --env-file .env.<channel> \
+  --channel threads \
   send-message --text "Xin chào"
 ```
 
