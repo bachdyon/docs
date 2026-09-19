@@ -1,0 +1,23 @@
+---
+title: "kie-ai"
+description: "Profile-driven KIE.AI video generation"
+---
+
+# KIE AI
+
+`$kie-ai` is the single KIE video integration skill for this repository. It supports KIE model-specific parameters without creating one skill per model. Image generation and editing use the host agent's built-in image-generation skill instead.
+
+The implementation, CLI, model profiles, and references live together under `skills/kie-ai/`:
+
+- `scripts/kie_generate.py` — one CLI for model selection, generation, polling, status recovery, and downloads.
+- `scripts/kie_core.py` — shared authentication, upload, request, polling, and download helpers.
+- `models/*.toml` — model IDs, aliases, defaults, input metadata, and transport selection.
+- `references/models.md` — profile authoring rules.
+
+List supported models:
+
+```bash
+python3 skills/kie-ai/scripts/kie_generate.py models
+```
+
+Add a new model by adding a TOML profile under `skills/kie-ai/models/`. Add adapter code only when the KIE endpoint or response shape differs from the unified market task API.

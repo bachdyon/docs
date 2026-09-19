@@ -52,14 +52,8 @@ VAS public **project skills** + **1 skill bên thứ ba** (`$remotion-best-pract
   <Card title="shot-coverage-planner" icon="scissors" href="/skills/shot-coverage-planner">
     Bù shot thiếu bằng cutaway / slowdown.
   </Card>
-  <Card title="create-edit-image-gpt-image-2" icon="image-plus" href="/skills/create-edit-image-gpt-image-2">
-    Tạo/edit ảnh qua KIE GPT Image 2.
-  </Card>
-  <Card title="create-video-seedance-2-0" icon="clapperboard" href="/skills/create-video-seedance-2-0">
-    Tạo video Seedance 2.0 Fast qua KIE.
-  </Card>
-  <Card title="fal-image-generator" icon="wand-magic-sparkles" href="/skills/fal-image-generator">
-    Sinh ảnh AI bằng fal.ai, lock nhân vật.
+  <Card title="kie-ai" icon="wand-magic-sparkles" href="/skills/kie-ai">
+    Tạo video qua KIE bằng model profiles; tạo/edit ảnh dùng built-in image-generation skill của host agent.
   </Card>
   <Card title="overlay-subject-placement" icon="object-group" href="/skills/overlay-subject-placement">
     Chọn vị trí overlay an toàn theo chủ thể.
@@ -104,16 +98,16 @@ VAS public **project skills** + **1 skill bên thứ ba** (`$remotion-best-pract
   <Card title="subtitle-screen-splitter" icon="closed-captioning" href="/skills/subtitle-screen-splitter">
     Chia subtitle thành page ngắn theo dấu câu và chữ hoa.
   </Card>
-  <Card title="subtitle-punch-tag-shortform" icon="bolt" href="/skills/subtitle-punch-tag-shortform">
-    Normal + PUNCH word_id, chunk ~7–8 từ, 2 lớp z-index punch, không đứt giữa word.
-  </Card>
 </Columns>
 
 ## Ingest
 
 <Columns cols={2}>
   <Card title="video-downloader" icon="download" href="/skills/video-downloader">
-    Tải TikTok video/images/audio vào raw_assets hoặc job.
+    Tải media từ mọi website yt-dlp hỗ trợ vào raw_assets hoặc job.
+  </Card>
+  <Card title="tiktok-downloader" icon="download" href="/skills/tiktok-downloader">
+    Tải TikTok công khai với fallback TikWM khi yt-dlp lỗi.
   </Card>
   <Card title="youtube-fast-download" icon="download" href="/skills/youtube-fast-download">
     Tải YouTube/Shorts thành MP4 + MP3 trong raw_assets.
@@ -143,9 +137,6 @@ VAS public **project skills** + **1 skill bên thứ ba** (`$remotion-best-pract
 ## Render Video
 
 <Columns cols={2}>
-  <Card title="typography-style-selector" icon="font" href="/skills/typography-style-selector">
-    Chọn font direction, pairing, scale và weight contrast trước khi code/render visual.
-  </Card>
   <Card title="video-visual-aesthetics" icon="palette" href="/skills/video-visual-aesthetics">
     Khóa frame composition, motion, background, safe area và anti-template direction.
   </Card>

@@ -1,16 +1,16 @@
 ---
 title: "video-downloader"
-description: "Tải video TikTok / slideshow ảnh / audio qua TikWM vào raw_assets hoặc jobs/<id>/input/raw_assets"
+description: "Tải video, audio và thumbnail từ mọi website yt-dlp hỗ trợ vào raw_assets hoặc jobs/<id>/input/raw_assets"
 icon: "download"
 ---
 
 <Info>
-  **Skill ID**: `$video-downloader` · [Source](https://github.com/bachdyon/video-automator-skills/blob/main/skills/video-downloader/SKILL.md) · Provider API: [TikWM](https://www.tikwm.com/)
+  **Skill ID**: `$video-downloader` · [Source](https://github.com/bachdyon/video-automator-skills/blob/main/skills/video-downloader/SKILL.md) · Engine: [yt-dlp](https://github.com/yt-dlp/yt-dlp)
 </Info>
 
 ## Mục đích
 
-Chuẩn hóa bước **ingest footage từ TikTok** thành asset local để pipeline dùng ngay như raw asset thật:
+Chuẩn hóa bước **ingest footage từ mọi website mà yt-dlp hỗ trợ** thành asset local để pipeline dùng ngay như raw asset thật:
 
 - Video `.mp4`
 - Slideshow images `.jpg`
@@ -23,14 +23,14 @@ Output mặc định:
 
 ## Khi nào invoke
 
-- User đưa link TikTok và muốn dùng clip đó cho pipeline video.
+- User đưa URL public mà yt-dlp hỗ trợ và muốn dùng clip đó cho pipeline video.
 - Cần tải hàng loạt URL để tạo pool asset cho asset-index.
 - Cần kéo cả `video + images + audio` từ một nguồn TikTok trước khi map scene.
 
 ## Cách dùng nhanh
 
 ```text
-$video-downloader — tải link TikTok vào job hiện tại để pipeline dùng ngay
+$video-downloader — tải URL video public vào job hiện tại để pipeline dùng ngay
 ```
 
 Hoặc gọi script trực tiếp:
@@ -38,12 +38,12 @@ Hoặc gọi script trực tiếp:
 ```bash
 # Tải 1 video vào global raw_assets
 python skills/video-downloader/scripts/download_video.py \
-  --url "https://www.tiktok.com/@user/video/123" \
+  --url "https://example.com/video" \
   --hd
 
 # Tải vào job cụ thể
 python skills/video-downloader/scripts/download_video.py \
-  --url "https://www.tiktok.com/@user/video/123" \
+  --url "https://example.com/video" \
   --job jobs/<id> \
   --mode all \
   --hd
@@ -53,11 +53,11 @@ python skills/video-downloader/scripts/download_video.py \
 
 | Flag | Ý nghĩa |
 | --- | --- |
-| `--url` | 1 URL TikTok |
-| `--urls-file` | File text nhiều URL (mỗi dòng 1 link) |
+| `--url` | 1 URL public mà yt-dlp hỗ trợ |
+| `--urls-file` | File text nhiều URL được yt-dlp hỗ trợ (mỗi dòng 1 link) |
 | `--job jobs/<id>` | Ghi output vào job thay vì global pool |
 | `--mode video\|images\|audio\|all` | Loại media cần tải (mặc định `video`) |
-| `--hd` | Ưu tiên bản HD nếu API trả về |
+| `--hd` | Ưu tiên format video tốt nhất có sẵn |
 | `--output-dir` | Override thư mục output |
 | `--report-toml` | Override đường dẫn report TOML |
 
@@ -77,3 +77,5 @@ Skill ghi report TOML gồm:
 - Chỉ tải nội dung khi bạn có quyền sử dụng cho mục đích hiện tại.
 - Không dùng để bypass paywall hoặc nội dung riêng tư.
 - Nếu dùng thương mại, cần xác minh quyền sử dụng footage/audio trước khi render final.
+
+Với TikTok, dùng `$tiktok-downloader` khi cần fallback TikWM sau khi yt-dlp lỗi.

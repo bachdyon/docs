@@ -1,0 +1,155 @@
+---
+title: "Kiến trúc subtitle"
+description: "Data contract, subtitle track và preset registry dùng chung cho Remotion"
+icon: "closed-captioning"
+---
+
+Trang này mô tả cách video-automator-skills tổ chức subtitle có timestamp trong Remotion. Mục tiêu là dùng chung một subtitle engine, nhưng vẫn cho phép mỗi video dùng nhiều style và nhiều motion khác nhau.
+
+## Mục tiêu
+
+- Chuẩn hoá word timing và subtitle page một lần.
+- Giữ quy tắc phân trang, safe zone và line height trong code dùng chung.
+- Đưa font, màu, background và motion vào preset có thể tái sử dụng.
+- Cho phép một video dùng nhiều preset liên tiếp hoặc đồng thời.
+- Giữ mọi animation xác định theo frame của Remotion. Không dùng CSS transition hoặc browser-time animation.
+
+## Mô hình ba lớp
+
+```mermaid
+flowchart LR
+  input[Word timestamps JSON] --> core[Core\nnormalize + paginate + timeline]
+  core --> track[Subtitle tracks\ncues + layout + zIndex]
+  track --> registry[Preset registry]
+  registry --> dt[DT Phudu]
+  registry --> fly[Fly-up stagger]
+  registry --> karaoke[Karaoke]
+  registry --> custom[Template-specific preset]
+```
+
+### Core
+
+Core chỉ xử lý dữ liệu và thời gian. Nó chuẩn hoá token STT, giữ dấu câu, nối fragment như `type` + `-C`, chia thành caption page, rồi xác định cue và word nào đang active ở frame hiện tại.
+
+Input caption phải được lưu dưới dạng JSON. Khi import caption chuẩn của Remotion, dùng `Caption` từ `@remotion/captions` làm lớp ingest, sau đó chuyển sang word token và page nội bộ.
+
+### Track
+
+Một `SubtitleTrack` là một lớp subtitle độc lập. Track có `id`, `cues`, preset mặc định, layout và `zIndex`.
+
+- Track `narration` thường chạy xuyên suốt ở lower safe area.
+- Track `emphasis` chỉ chứa keyword hoặc hook và có thể nằm ở giữa khung hình.
+- Track `quote` chứa câu trích dẫn hoặc CTA ở một vùng khác.
+
+Một track thường chỉ có một cue active ở một thời điểm. Nhiều track có thể active đồng thời.
+
+```ts
+const tracks = [
+  {
+    id: 'narration',
+    preset: 'dt-phudu',
+    layout: 'lower-safe',
+    zIndex: 30,
+    cues: narrationPages,
+  },
+  {
+    id: 'emphasis',
+    preset: 'fly-up-stagger',
+    layout: 'center',
+    zIndex: 40,
+    cues: emphasisCues,
+  },
+];
+```
+
+### Preset
+
+Preset chỉ quyết định cách một cue được vẽ. Preset được phép kết hợp ba phần: skin (font, màu, shadow), motion (fly-up, karaoke, scramble) và layout mặc định.
+
+Mỗi cue có thể ghi đè preset của track:
+
+```ts
+{
+  id: 'HOOK_01',
+  start: 3.2,
+  end: 5.5,
+  text: 'BẠN THIẾU MỘT HỆ THỐNG.',
+  words: hookWords,
+  preset: 'fly-up-stagger',
+}
+```
+
+Preset không được tự chia trang hoặc tự suy diễn thời lượng. Các việc đó thuộc core để mọi style luôn giữ đúng timestamp và không làm rơi từ.
+
+## Data contract
+
+`@video-agent/subtitles` giữ các type chính:
+
+```ts
+type SubtitleWord = {
+  id?: string;
+  text: string;
+  start: number;
+  end: number;
+};
+
+type SubtitlePage = {
+  id?: string;
+  text: string;
+  start: number;
+  end: number;
+  words: SubtitleWord[];
+  lineBreakAfter?: number[];
+};
+
+type SubtitleTrack = {
+  id: string;
+  cues: SubtitlePage[];
+  preset: string;
+  layout?: 'top-safe' | 'center' | 'lower-safe';
+  zIndex?: number;
+};
+```
+
+`SubtitlePage` giữ content và timing. `SubtitleTrack` chịu trách nhiệm phối nhiều layer subtitle trong cùng composition. Preset nhận page đã active từ track layer.
+
+## Preset có sẵn
+
+| Preset | Dùng cho | Motion |
+| --- | --- | --- |
+| `dt-phudu` | Caption tiếng Việt ngắn, vàng, không background box | Highlight từ đang nói |
+| `fly-up-stagger` | Hook, keyword hoặc subtitle cần reveal rõ | Mỗi từ bay lên theo stagger |
+
+Preset `fly-up-stagger` mặc định bắt đầu mỗi từ từ 160 px bên dưới vị trí cuối. Từ cuối bắt đầu sau từ đầu 0,25 giây. Animation dùng `useCurrentFrame()` và cubic ease-out, nên render ổn định và không bounce.
+
+## Thêm preset mới
+
+Chỉ tạo preset mới khi data contract và timeline hiện tại đã đáp ứng yêu cầu. Ví dụ đổi màu, font, vị trí, karaoke, scramble hoặc fly-up đều là preset.
+
+Chỉ mở rộng core khi yêu cầu tạo một primitive mới, chẳng hạn caption bám theo tracked object, text chạy theo path, hoặc timeline cần nhiều cue active trong cùng một track.
+
+<Steps>
+  <Step title="Tái sử dụng data contract">
+    Dùng `SubtitlePage` hoặc word token có timestamp. Chạy `splitCaptionTokens()` khi cần tạo page mới.
+  </Step>
+  <Step title="Viết cue renderer">
+    Renderer nhận cue active, frame và layout. Dùng `useCurrentFrame()` cùng `interpolate()` hoặc `Easing`. Giữ line height từ `1.25` trở lên.
+  </Step>
+  <Step title="Đăng ký preset">
+    Thêm renderer vào preset registry bằng một id ổn định. Không thêm logic preset vào từng template.
+  </Step>
+  <Step title="Kiểm tra">
+    Typecheck package. Render một still ở trạng thái chuyển động và một MP4 smoke test. Kiểm tra safe zone, dấu tiếng Việt, không rơi từ và timing khớp audio.
+  </Step>
+</Steps>
+
+## Quy tắc migration
+
+Không cần chuyển toàn bộ template cũ trong một lần.
+
+- Template đã dùng `ShortCaptionLayer` tiếp tục chạy bình thường.
+- Template có subtitle lặp lại theo cùng style sẽ chuyển dần sang preset chung.
+- Template có choreography hoặc layout riêng chỉ giữ một wrapper mỏng, rồi gọi core hoặc preset phù hợp.
+- Cut-paper và brush background vẫn là style chuyên biệt cho đến khi có đủ nhu cầu tái sử dụng để đóng thành preset.
+
+Xem [kiến trúc tổng quan](/architecture) để biết subtitle đứng ở đâu trong pipeline từ voice đến render plan.

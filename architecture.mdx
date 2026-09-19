@@ -6,6 +6,8 @@ icon: "diagram-project"
 
 Trang này giải thích bức tranh lớn của VAS bằng ngôn ngữ đơn giản.
 
+Với subtitle có timestamp trong Remotion, xem thêm [Kiến trúc subtitle](/subtitles).
+
 Bạn có thể hình dung VAS như một pipeline (dây chuyền) làm video. Mỗi video là một **job** riêng trong thư mục `jobs/<job_id>/`. Mỗi bước của dây chuyền làm một việc cụ thể, ghi kết quả vào `source/`, rồi bước tiếp theo đọc kết quả đó để làm tiếp.
 
 Nếu gặp từ lạ, xem thêm [Thuật ngữ](/glossary). Skill `$video-production-orchestrator` là người điều phối thứ tự chạy các bước bên dưới.
@@ -24,7 +26,7 @@ flowchart TD
   dedupe[audio-deduplicate]
   timing[word-timestamps-extractor]
   branchNhaHinh{co_anh_AI_hoac_thieu_footage?}
-  fal[fal-image-generator]
+  imagegen[host_built_in_imagegen]
   index[asset-semantic-extractor]
   mapper[semantic-asset-mapper]
   coverage[shot-coverage-planner]
@@ -39,9 +41,9 @@ flowchart TD
   dedupeGate -->|khong| timing
   dedupe --> timing
   timing --> branchNhaHinh
-  branchNhaHinh -->|co| fal
+  branchNhaHinh -->|co| imagegen
   branchNhaHinh -->|khong| index
-  fal --> index
+  imagegen --> index
   index --> mapper
   mapper --> coverage
   coverage --> rplan
@@ -52,7 +54,7 @@ flowchart TD
 
 - Hình thoi là điểm quyết định. Job chỉ đi vào nhánh đó khi cần.
 - `audio-deduplicate` chỉ chạy khi voice bị lặp lời và cần làm sạch.
-- `fal-image-generator` chỉ chạy khi video cần ảnh AI hoặc không có đủ footage.
+- Built-in image-generation skill chỉ chạy khi video cần ảnh AI hoặc không có đủ footage.
 - Các bước cuối cùng luôn là chọn asset, kiểm tra coverage, tạo render plan và render video.
 
 ## File trung gian trong một job

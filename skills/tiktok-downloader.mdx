@@ -1,0 +1,37 @@
+---
+title: "tiktok-downloader"
+description: "Tải video TikTok công khai bằng yt-dlp, fallback TikWM khi cần"
+icon: "download"
+---
+
+<Info>
+  **Skill ID**: `$tiktok-downloader` · [Source](https://github.com/bachdyon/video-automator-skills/blob/main/skills/tiktok-downloader/SKILL.md)
+</Info>
+
+## Mục đích
+
+Tải video TikTok công khai vào raw assets của dự án. Skill thử `yt-dlp` trước; khi extractor TikTok lỗi, skill tự động gửi URL đến TikWM để tạo task và tải media kết quả, không hỏi lại.
+
+## Cách dùng
+
+```bash
+python skills/tiktok-downloader/scripts/download_tiktok.py \
+  --url "https://www.tiktok.com/@user/video/123" \
+  --job jobs/<id> \
+  --hd
+```
+
+Output mặc định nằm ở `input/raw_assets/videos/downloaded/`; report ở `source/tiktok_download_report.toml` khi dùng job. Report không lưu URL CDN tạm thời.
+
+## Tùy chọn
+
+| Flag | Ý nghĩa |
+| --- | --- |
+| `--hd` | Ưu tiên format chất lượng tốt nhất khi yt-dlp tải được |
+| `--fallback-timeout 90` | Giới hạn thời gian polling TikWM, tính bằng giây |
+| `--skip-tikwm-fallback` | Không gửi URL đến TikWM nếu yt-dlp lỗi |
+| `--overwrite` | Ghi đè file đã có |
+
+## Quyền sử dụng
+
+Chỉ tải nội dung được phép sử dụng. Skill không áp dụng cho nội dung riêng tư, paywall hoặc cơ chế kiểm soát truy cập khác.
